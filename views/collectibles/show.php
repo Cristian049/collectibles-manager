@@ -1,0 +1,128 @@
+<?php
+$firstImage = !empty($item['images']) ? $item['images'][0]['url'] : '/assets/img/placeholder.png';
+$conditionColors = ['Mint'=>'green','Excellent'=>'blue','Very Good'=>'cyan','Good'=>'gray','Fair'=>'yellow','Poor'=>'red'];
+$conditionColor = $conditionColors[$item['condition']] ?? 'gray';
+?>
+
+<nav class="text-sm text-gray-500 mb-5">
+    <a href="/collectibles" class="hover:text-amber-600">Explore</a>
+    <span class="mx-2">/</span>
+    <a href="/collectibles?category=<?= $item['category_id'] ?>" class="hover:text-amber-600"><?= htmlspecialchars($item['category_name']) ?></a>
+    <span class="mx-2">/</span>
+    <span class="text-gray-800"><?= htmlspecialchars($item['name']) ?></span>
+</nav>
+
+<div class="grid lg:grid-cols-2 gap-8">
+    <!-- Images -->
+    <div>
+        <?php if (count($item['images']) > 1): ?>
+        <div class="relative rounded-2xl overflow-hidden shadow-lg bg-gray-100 h-96" id="image-carousel">
+            <?php foreach ($item['images'] as $i => $img): ?>
+            <img src="<?= htmlspecialchars($img['url']) ?>" alt="Image <?= $i+1 ?>"
+                 class="absolute inset-0 w-full h-full object-contain transition-opacity duration-300 <?= $i === 0 ? 'opacity-100' : 'opacity-0' ?>"
+                 data-slide="<?= $i ?>">
+            <?php endforeach; ?>
+            <button onclick="CollectHub.prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-9 h-9 flex items-center justify-center hover:bg-black/60">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onclick="CollectHub.nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-9 h-9 flex items-center justify-center hover:bg-black/60">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+        <div class="flex gap-2 mt-3">
+            <?php foreach ($item['images'] as $i => $img): ?>
+            <img src="<?= htmlspecialchars($img['url']) ?>" alt="Thumb"
+                 onclick="CollectHub.goSlide(<?= $i ?>)"
+                 class="w-16 h-14 object-cover rounded-lg cursor-pointer border-2 <?= $i === 0 ? 'border-amber-400' : 'border-transparent' ?> hover:border-amber-400 transition"
+                 data-thumb="<?= $i ?>">
+            <?php endforeach; ?>
+        </div>
+        <?php else: ?>
+        <div class="rounded-2xl overflow-hidden shadow-lg bg-gray-100 h-96">
+            <img src="<?= htmlspecialchars($firstImage) ?>" alt="<?= htmlspecialchars($item['name']) ?>"
+                 class="w-full h-full object-contain">
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Details -->
+    <div>
+        <h1 class="text-3xl font-extrabold mb-3"><?= htmlspecialchars($item['name']) ?></h1>
+        <div class="flex flex-wrap gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full text-sm font-semibold bg-<?= $conditionColor ?>-100 text-<?= $conditionColor ?>-800">
+                <?= $item['condition'] ?>
+            </span>
+            <?php if ($item['is_for_sale']): ?>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">For Sale</span>
+            <?php endif; ?>
+            <?php if ($item['is_for_trade']): ?>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">For Trade</span>
+            <?php endif; ?>
+        </div>
+
+        <table class="w-full text-sm mb-5">
+            <tbody class="divide-y divide-gray-100">
+                <tr><td class="py-2 text-gray-500 w-40">Category</td><td class="py-2 font-medium"><i class="fa-solid fa-<?= htmlspecialchars($item['category_icon']) ?> mr-1 text-amber-500"></i><?= htmlspecialchars($item['category_name']) ?></td></tr>
+                <?php if ($item['manufacturer']): ?><tr><td class="py-2 text-gray-500">Manufacturer</td><td class="py-2 font-medium"><?= htmlspecialchars($item['manufacturer']) ?></td></tr><?php endif; ?>
+                <?php if ($item['year']): ?><tr><td class="py-2 text-gray-500">Year</td><td class="py-2 font-medium"><?= $item['year'] ?></td></tr><?php endif; ?>
+                <?php if ($item['collection_name']): ?><tr><td class="py-2 text-gray-500">Collection</td><td class="py-2 font-medium"><?= htmlspecialchars($item['collection_name']) ?></td></tr><?php endif; ?>
+                <tr><td class="py-2 text-gray-500">Purchase Price</td><td class="py-2"><?= $item['purchase_price'] ? '$'.number_format($item['purchase_price'],2) : '<span class="text-gray-400">N/A</span>' ?></td></tr>
+                <tr><td class="py-2 text-gray-500">Est. Value</td><td class="py-2 font-bold text-green-600 text-lg"><?= $item['estimated_value'] ? '$'.number_format($item['estimated_value'],2) : 'N/A' ?></td></tr>
+                <?php if ($item['is_for_sale'] && $item['asking_price']): ?><tr><td class="py-2 text-gray-500">Asking Price</td><td class="py-2 font-bold text-blue-600 text-lg">$<?= number_format($item['asking_price'],2) ?></td></tr><?php endif; ?>
+                <tr><td class="py-2 text-gray-500">Owner</td><td class="py-2">@<?= htmlspecialchars($item['owner_username']) ?></td></tr>
+                <tr><td class="py-2 text-gray-500">Views</td><td class="py-2"><i class="fa-solid fa-eye mr-1 text-gray-400"></i><?= $item['views'] ?></td></tr>
+            </tbody>
+        </table>
+
+        <?php if ($item['tags']): ?>
+        <div class="flex flex-wrap gap-2 mb-5">
+            <?php foreach ($item['tags'] as $tag): ?>
+            <a href="/collectibles?q=<?= urlencode($tag) ?>" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs hover:bg-amber-100 hover:text-amber-800 transition">
+                #<?= htmlspecialchars($tag) ?>
+            </a>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3">
+            <?php if ($session): ?>
+                <?php if ($session['id'] == $item['user_id']): ?>
+                <a href="/collectibles/<?= $item['id'] ?>/edit" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold hover:border-amber-400 hover:text-amber-600 transition">
+                    <i class="fa-solid fa-pen mr-2"></i>Edit
+                </a>
+                <form action="/collectibles/<?= $item['id'] ?>/delete" method="POST" onsubmit="return confirm('Delete this collectible?')">
+                    <button type="submit" class="px-5 py-2.5 border border-red-300 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-50 transition">
+                        <i class="fa-solid fa-trash mr-2"></i>Delete
+                    </button>
+                </form>
+                <?php else: ?>
+                    <?php if ($item['is_for_sale'] || $item['is_for_trade']): ?>
+                    <a href="/marketplace/<?= $item['id'] ?>/offer" class="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition">
+                        <i class="fa-solid fa-handshake mr-2"></i>Make Offer
+                    </a>
+                    <?php endif; ?>
+                    <form action="/collectibles/<?= $item['id'] ?>/wishlist" method="POST">
+                        <button type="submit" class="px-5 py-2.5 border <?= $inWishlist ? 'bg-amber-400 border-amber-400 text-gray-900' : 'border-gray-300 text-gray-600 hover:border-amber-400 hover:text-amber-600' ?> rounded-lg text-sm font-semibold transition">
+                            <i class="fa-<?= $inWishlist ? 'solid' : 'regular' ?> fa-heart mr-2"></i>
+                            <?= $inWishlist ? 'Wishlisted' : 'Add to Wishlist' ?>
+                        </button>
+                    </form>
+                <?php endif; ?>
+            <?php else: ?>
+            <a href="/auth/login" class="px-5 py-2.5 bg-amber-400 text-gray-900 rounded-lg text-sm font-semibold hover:bg-amber-300">Login to Interact</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php if ($item['description']): ?>
+<div class="mt-8 bg-white rounded-xl shadow p-6">
+    <h3 class="font-bold text-lg mb-3">Description</h3>
+    <p class="text-gray-700 leading-relaxed"><?= nl2br(htmlspecialchars($item['description'])) ?></p>
+</div>
+<?php endif; ?>
+
+<script>
+    CollectHub.initCarousel(<?= count($item['images']) ?>);
+</script>

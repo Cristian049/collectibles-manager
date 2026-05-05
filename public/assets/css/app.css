@@ -1,0 +1,24 @@
+/* Custom styles on top of Tailwind */
+
+body { font-family: 'Inter', system-ui, sans-serif; }
+
+/* Smooth nav dropdown */
+.group:hover .group-hover\:opacity-100 { transition-delay: 0ms; }
+
+/* Image carousel */
+[data-slide] { transition: opacity 0.3s ease; }
+
+/* Custom file input styling */
+input[type="file"]::file-selector-button { transition: background-color 0.2s; }
+
+/* Card hover lift */
+.collectible-card { transition: transform 0.2s, box-shadow 0.2s; }
+.collectible-card:hover { transform: translateY(-2px); }
+
+/* Table alternating rows */
+tbody tr:nth-child(even) { background-color: #fafafa; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #d97706; border-radius: 3px; }
