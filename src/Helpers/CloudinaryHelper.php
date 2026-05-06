@@ -12,7 +12,11 @@ class CloudinaryHelper
     private static function configure(): void
     {
         if (!self::$configured) {
-            Configuration::instance($_ENV['CLOUDINARY_URL'] ?? '');
+            $url = $_ENV['CLOUDINARY_URL'] ?? '';
+            if (empty($url)) {
+                throw new \Exception('CLOUDINARY_URL environment variable is not set.');
+            }
+            Configuration::instance($url);
             self::$configured = true;
         }
     }

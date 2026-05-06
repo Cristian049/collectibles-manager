@@ -198,10 +198,26 @@ class CollectibleController extends Controller
     {
         $uploaded = [];
         foreach ($this->files('images') as $file) {
+            // Validate file
+            if (!is_uploaded_file($file['tmp_name'])) {
+                Session::flash('error', 'Invalid file upload.');
+                continue;
+            }
+            if ($file['size'] > 10 * 1024 * 1024) { // 10MB limit
+                Session::flash('error', 'File too large. Max 10MB.');
+                continue;
+            }
+            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!in_array($file['type'], $allowedTypes)) {
+                Session::flash('error', 'Invalid file type. Only JPEG, PNG, GIF, WebP allowed.');
+                continue;
+            }
+
             try {
                 $uploaded[] = CloudinaryHelper::upload($file['tmp_name']);
             } catch (\Throwable $e) {
-                // Skip failed uploads silently; log in production
+                error_log("Image upload failed: " . $e->getMessage());
+                Session::flash('error', 'Failed to upload image: ' . $e->getMessage());
             }
         }
         return $uploaded;

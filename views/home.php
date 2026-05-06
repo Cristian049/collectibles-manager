@@ -4,6 +4,7 @@
         <i class="fa-solid fa-box-archive mr-3"></i>CollectHub
     </h1>
     <p class="text-xl text-gray-300 mb-8 max-w-xl mx-auto">Manage, showcase, and trade your collectibles with collectors worldwide.</p>
+    <div class="flex justify-center">
     <?php if ($session): ?>
         <a href="/dashboard" class="inline-flex items-center gap-2 px-6 py-3 bg-amber-400 text-gray-900 font-bold rounded-lg hover:bg-amber-300 mr-3">
             <i class="fa-solid fa-gauge-high"></i> My Dashboard
@@ -19,6 +20,7 @@
             <i class="fa-solid fa-grid-2"></i> Browse Collectibles
         </a>
     <?php endif; ?>
+    </div>
 </div>
 
 <!-- Categories -->

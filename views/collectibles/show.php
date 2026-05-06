@@ -96,6 +96,11 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
                         <i class="fa-solid fa-trash mr-2"></i>Delete
                     </button>
                 </form>
+                <button type="button" onclick="aiEstimateValue()"
+                    id="aiValBtn"
+                    class="px-5 py-2.5 border border-violet-300 text-violet-700 rounded-lg text-sm font-semibold hover:bg-violet-50 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i><span id="aiValBtnText">AI Estimate Value</span>
+                </button>
                 <?php else: ?>
                     <?php if ($item['is_for_sale'] || $item['is_for_trade']): ?>
                     <a href="/marketplace/<?= $item['id'] ?>/offer" class="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition">
@@ -125,4 +130,73 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
 
 <script>
     CollectHub.initCarousel(<?= count($item['images']) ?>);
+</script>
+
+<!-- AI Value Estimate Modal -->
+<div id="aiValModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
+                AI Value Estimate
+            </h3>
+            <button onclick="document.getElementById('aiValModal').classList.add('hidden')"
+                class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+        <div id="aiValContent" class="text-center py-4">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-500 mb-2 block"></i>
+            <p class="text-sm text-gray-500">Asking Gemini AI…</p>
+        </div>
+    </div>
+</div>
+
+<script>
+async function aiEstimateValue() {
+    const modal  = document.getElementById('aiValModal');
+    const content = document.getElementById('aiValContent');
+    const btn    = document.getElementById('aiValBtn');
+    const btnText = document.getElementById('aiValBtnText');
+
+    modal.classList.remove('hidden');
+    content.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-2xl text-violet-500 mb-2 block"></i><p class="text-sm text-gray-500">Asking Gemini AI…</p>';
+    btn.disabled = true;
+    btnText.textContent = 'Estimating…';
+
+    const payload = new URLSearchParams({
+        name:         <?= json_encode($item['name']) ?>,
+        category:     <?= json_encode($item['category_name']) ?>,
+        condition:    <?= json_encode($item['condition']) ?>,
+        year:         <?= json_encode((string)($item['year'] ?? '')) ?>,
+        manufacturer: <?= json_encode($item['manufacturer'] ?? '') ?>,
+        tags:         <?= json_encode(implode(', ', $item['tags'] ?? [])) ?>,
+    });
+
+    try {
+        const res  = await fetch('/api/ai/estimate-value', { method: 'POST', body: payload });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        content.innerHTML = `
+            <div class="text-center mb-4">
+                <p class="text-4xl font-extrabold text-violet-700">$${parseFloat(data.estimate).toFixed(2)}</p>
+                <p class="text-sm text-gray-500 mt-1">Estimated market value</p>
+            </div>
+            <div class="flex justify-between text-sm text-gray-600 bg-gray-50 rounded-lg px-4 py-3 mb-4">
+                <span>Range: <strong>$${parseFloat(data.min).toFixed(2)}</strong> – <strong>$${parseFloat(data.max).toFixed(2)}</strong></span>
+            </div>
+            <p class="text-xs text-gray-500 italic">${data.reasoning || ''}</p>
+            <p class="text-xs text-gray-400 mt-3">AI estimates are for reference only and may not reflect actual market prices.</p>
+        `;
+    } catch (e) {
+        content.innerHTML = `<p class="text-red-600 text-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${e.message || 'Request failed. Try again.'}</p>`;
+    } finally {
+        btn.disabled = false;
+        btnText.textContent = 'AI Estimate Value';
+    }
+}
+
+// Close modal on backdrop click
+document.getElementById('aiValModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.add('hidden');
+});
 </script>

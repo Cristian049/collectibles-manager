@@ -66,6 +66,10 @@ class App
         $r->get('/dashboard/profile', 'DashboardController@profile');
         $r->post('/dashboard/profile', 'DashboardController@updateProfile');
         $r->get('/api/dashboard/stats', 'DashboardController@apiStats');
+
+        // AI (Gemini)
+        $r->post('/api/ai/generate-description', 'AiController@generateDescription');
+        $r->post('/api/ai/estimate-value', 'AiController@estimateValue');
     }
 
     public function run(): void

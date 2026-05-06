@@ -35,6 +35,7 @@ class Controller
         http_response_code($status);
         header('Content-Type: application/json');
         echo json_encode($data);
+        exit;
     }
 
     protected function redirect(string $url, int $status = 302): void

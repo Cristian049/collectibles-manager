@@ -112,10 +112,19 @@
             </div>
 
             <div>
-                <label class="block text-sm font-semibold mb-1.5">Description</label>
-                <textarea name="description" rows="4" maxlength="2000"
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-sm font-semibold">Description</label>
+                    <button type="button" id="aiDescBtn"
+                        onclick="aiGenerateDescription()"
+                        class="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-lg hover:bg-violet-100 transition font-semibold">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span id="aiDescBtnText">AI Generate</span>
+                    </button>
+                </div>
+                <textarea name="description" id="descriptionField" rows="4" maxlength="2000"
                     class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
                     placeholder="Describe condition, provenance, notable details…"><?= htmlspecialchars($item['description'] ?? '') ?></textarea>
+                <p id="aiDescError" class="text-xs text-red-500 mt-1 hidden"></p>
             </div>
 
             <div>
@@ -147,3 +156,47 @@
         </form>
     </div>
 </div>
+
+<script>
+async function aiGenerateDescription() {
+    const btn     = document.getElementById('aiDescBtn');
+    const btnText = document.getElementById('aiDescBtnText');
+    const errEl   = document.getElementById('aiDescError');
+    const textarea = document.getElementById('descriptionField');
+
+    const name         = document.querySelector('[name="name"]')?.value?.trim();
+    const categoryEl   = document.querySelector('[name="category_id"]');
+    const category     = categoryEl?.options[categoryEl.selectedIndex]?.text?.trim();
+    const condition    = document.querySelector('[name="condition"]')?.value?.trim();
+    const year         = document.querySelector('[name="year"]')?.value?.trim();
+    const manufacturer = document.querySelector('[name="manufacturer"]')?.value?.trim();
+    const tags         = document.querySelector('[name="tags"]')?.value?.trim();
+
+    if (!name || !category || category === 'Select category…') {
+        errEl.textContent = 'Please fill in Name and Category first.';
+        errEl.classList.remove('hidden');
+        return;
+    }
+
+    errEl.classList.add('hidden');
+    btn.disabled = true;
+    btnText.textContent = 'Generating…';
+
+    try {
+        const res = await fetch('/api/ai/generate-description', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ name, category, condition, year, manufacturer, tags }),
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        textarea.value = data.description;
+    } catch (e) {
+        errEl.textContent = e.message || 'AI request failed. Try again.';
+        errEl.classList.remove('hidden');
+    } finally {
+        btn.disabled = false;
+        btnText.textContent = 'AI Generate';
+    }
+}
+</script>
