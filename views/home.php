@@ -46,26 +46,22 @@
         <h2 class="text-2xl font-bold">Recently Added</h2>
         <a href="/collectibles" class="text-amber-600 hover:underline text-sm">View all &rarr;</a>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="recent-grid">
-        <div class="col-span-4 text-center text-gray-400 py-8">Loading…</div>
-    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="recent-grid"></div>
 </section>
 
 <!-- For Sale -->
 <section class="mb-10">
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-2xl font-bold"><i class="fa-solid fa-store text-green-600 mr-2"></i>For Sale</h2>
-        <a href="/marketplace" class="text-green-600 hover:underline text-sm">Marketplace &rarr;</a>
+        <h2 class="text-2xl font-bold"><i class="fa-solid fa-store text-green-600 dark:text-green-400 mr-2"></i>For Sale</h2>
+        <a href="/marketplace" class="text-green-600 dark:text-green-400 hover:underline text-sm">Marketplace &rarr;</a>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="sale-grid">
-        <div class="col-span-4 text-center text-gray-400 py-8">Loading…</div>
-    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="sale-grid"></div>
 </section>
 
 <!-- HBS template for collectible card -->
 <script id="tpl-collectible-card" type="text/x-handlebars-template">
     {{#each items}}
-    <div class="bg-white rounded-xl shadow hover:shadow-md transition overflow-hidden group">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow hover:shadow-md dark:shadow-black/20 transition overflow-hidden group">
         <div class="relative">
             <img src="{{firstImage images}}" alt="{{name}}"
                  class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300">
@@ -74,10 +70,10 @@
         </div>
         <div class="p-3">
             <p class="font-semibold text-sm truncate">{{name}}</p>
-            <p class="text-xs text-gray-500 mb-2"><i class="fa-solid fa-tag mr-1"></i>{{category_name}}{{#if year}} · {{year}}{{/if}}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2"><i class="fa-solid fa-tag mr-1"></i>{{category_name}}{{#if year}} · {{year}}{{/if}}</p>
             <div class="flex items-center justify-between">
-                <span class="text-green-600 font-bold text-sm">{{formatPrice estimated_value}}</span>
-                <a href="/collectibles/{{id}}" class="text-xs px-2 py-1 border border-gray-300 rounded hover:border-amber-400 hover:text-amber-600">View</a>
+                <span class="text-green-600 dark:text-green-400 font-bold text-sm">{{formatPrice estimated_value}}</span>
+                <a href="/collectibles/{{id}}" class="text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded hover:border-amber-400 hover:text-amber-600">View</a>
             </div>
         </div>
     </div>
@@ -91,8 +87,13 @@
     const forSaleData      = <?= json_encode($forSale) ?>;
 
     document.addEventListener('DOMContentLoaded', () => {
+        CollectHub.showSkeleton('recent-grid', 4);
+        CollectHub.showSkeleton('sale-grid', 4);
         CollectHub.renderCategories('category-grid', categoriesData);
-        CollectHub.renderCards('recent-grid', recentData);
-        CollectHub.renderCards('sale-grid', forSaleData);
+        // Brief delay so the skeleton is perceptible on fast local loads
+        setTimeout(() => {
+            CollectHub.renderCards('recent-grid', recentData);
+            CollectHub.renderCards('sale-grid', forSaleData);
+        }, 150);
     });
 </script>

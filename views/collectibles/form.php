@@ -1,6 +1,6 @@
 <?php $isEdit = !empty($item); ?>
 <div class="max-w-3xl mx-auto">
-    <div class="bg-white rounded-2xl shadow p-8">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-8">
         <h1 class="text-2xl font-bold mb-6">
             <i class="fa-solid fa-<?= $isEdit ? 'pen' : 'plus-circle' ?> text-amber-500 mr-2"></i>
             <?= $isEdit ? "Edit — " . htmlspecialchars($item['name']) : 'Add New Collectible' ?>
@@ -14,11 +14,11 @@
                     <label class="block text-sm font-semibold mb-1.5">Name <span class="text-red-500">*</span></label>
                     <input type="text" name="name" required maxlength="200"
                         value="<?= htmlspecialchars($item['name'] ?? '') ?>"
-                        class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Category <span class="text-red-500">*</span></label>
-                    <select name="category_id" required class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <select name="category_id" required class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                         <option value="">Select category…</option>
                         <?php foreach ($categories as $cat): ?>
                         <option value="<?= $cat['id'] ?>" <?= ($item['category_id'] ?? '') == $cat['id'] ? 'selected' : '' ?>>
@@ -32,7 +32,7 @@
             <div class="grid md:grid-cols-3 gap-5">
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Condition <span class="text-red-500">*</span></label>
-                    <select name="condition" required class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <select name="condition" required class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                         <?php foreach (['Poor','Fair','Good','Very Good','Excellent','Mint'] as $c): ?>
                         <option value="<?= $c ?>" <?= ($item['condition'] ?? 'Good') === $c ? 'selected' : '' ?>><?= $c ?></option>
                         <?php endforeach; ?>
@@ -42,13 +42,13 @@
                     <label class="block text-sm font-semibold mb-1.5">Year</label>
                     <input type="number" name="year" min="1000" max="<?= date('Y') ?>"
                         value="<?= $item['year'] ?? '' ?>"
-                        class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Manufacturer</label>
                     <input type="text" name="manufacturer" maxlength="150"
                         value="<?= htmlspecialchars($item['manufacturer'] ?? '') ?>"
-                        class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
             </div>
 
@@ -57,17 +57,17 @@
                     <label class="block text-sm font-semibold mb-1.5">Purchase Price ($)</label>
                     <input type="number" name="purchase_price" min="0" step="0.01"
                         value="<?= $item['purchase_price'] ?? '' ?>"
-                        class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Estimated Value ($)</label>
                     <input type="number" name="estimated_value" min="0" step="0.01"
                         value="<?= $item['estimated_value'] ?? '' ?>"
-                        class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Collection</label>
-                    <select name="collection_id" class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <select name="collection_id" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                         <option value="">None</option>
                         <?php foreach ($userCollections as $col): ?>
                         <option value="<?= $col['id'] ?>" <?= ($item['collection_id'] ?? '') == $col['id'] ? 'selected' : '' ?>>
@@ -79,7 +79,7 @@
             </div>
 
             <!-- For Sale / Trade -->
-            <div class="bg-gray-50 rounded-xl p-4 grid md:grid-cols-2 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 grid md:grid-cols-2 gap-4">
                 <div>
                     <label class="flex items-center gap-2 mb-3 cursor-pointer">
                         <input type="checkbox" name="is_for_sale" value="1" id="forSaleCheck"
@@ -91,7 +91,7 @@
                     <div id="askingPriceWrap" class="<?= empty($item['is_for_sale']) ? 'hidden' : '' ?>">
                         <input type="number" name="asking_price" min="0" step="0.01" placeholder="Asking price ($)"
                             value="<?= $item['asking_price'] ?? '' ?>"
-                            class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+                            class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
                     </div>
                 </div>
                 <div>
@@ -105,10 +105,10 @@
             </div>
 
             <div>
-                <label class="block text-sm font-semibold mb-1.5">Tags <span class="text-gray-400 font-normal">(comma-separated)</span></label>
+                <label class="block text-sm font-semibold mb-1.5">Tags <span class="text-gray-400 dark:text-gray-500 font-normal">(comma-separated)</span></label>
                 <input type="text" name="tags" placeholder="vintage, rare, sealed…"
                     value="<?= htmlspecialchars(implode(', ', $item['tags'] ?? [])) ?>"
-                    class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
 
             <div>
@@ -122,13 +122,13 @@
                     </button>
                 </div>
                 <textarea name="description" id="descriptionField" rows="4" maxlength="2000"
-                    class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+                    class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
                     placeholder="Describe condition, provenance, notable details…"><?= htmlspecialchars($item['description'] ?? '') ?></textarea>
                 <p id="aiDescError" class="text-xs text-red-500 mt-1 hidden"></p>
             </div>
 
             <div>
-                <label class="block text-sm font-semibold mb-1.5">Images <span class="text-gray-400 font-normal">(up to 8)</span></label>
+                <label class="block text-sm font-semibold mb-1.5">Images <span class="text-gray-400 dark:text-gray-500 font-normal">(up to 8)</span></label>
                 <?php if ($isEdit && !empty($item['images'])): ?>
                 <div class="flex flex-wrap gap-3 mb-3">
                     <?php foreach ($item['images'] as $img): ?>
@@ -151,7 +151,7 @@
                     <?= $isEdit ? 'Save Changes' : 'Add Collectible' ?>
                 </button>
                 <a href="<?= $isEdit ? "/collectibles/{$item['id']}" : '/collectibles' ?>"
-                   class="px-6 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50 transition">Cancel</a>
+                   class="px-6 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition">Cancel</a>
             </div>
         </form>
     </div>

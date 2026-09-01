@@ -4,19 +4,19 @@ $conditionColors = ['Mint'=>'green','Excellent'=>'blue','Very Good'=>'cyan','Goo
 $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
 ?>
 
-<nav class="text-sm text-gray-500 mb-5">
+<nav class="text-sm text-gray-500 dark:text-gray-400 mb-5">
     <a href="/collectibles" class="hover:text-amber-600">Explore</a>
     <span class="mx-2">/</span>
     <a href="/collectibles?category=<?= $item['category_id'] ?>" class="hover:text-amber-600"><?= htmlspecialchars($item['category_name']) ?></a>
     <span class="mx-2">/</span>
-    <span class="text-gray-800"><?= htmlspecialchars($item['name']) ?></span>
+    <span class="text-gray-800 dark:text-gray-200"><?= htmlspecialchars($item['name']) ?></span>
 </nav>
 
 <div class="grid lg:grid-cols-2 gap-8">
     <!-- Images -->
     <div>
         <?php if (count($item['images']) > 1): ?>
-        <div class="relative rounded-2xl overflow-hidden shadow-lg bg-gray-100 h-96" id="image-carousel">
+        <div class="relative rounded-2xl overflow-hidden shadow-lg bg-gray-100 dark:bg-gray-800 h-96" id="image-carousel">
             <?php foreach ($item['images'] as $i => $img): ?>
             <img src="<?= htmlspecialchars($img['url']) ?>" alt="Image <?= $i+1 ?>"
                  class="absolute inset-0 w-full h-full object-contain transition-opacity duration-300 <?= $i === 0 ? 'opacity-100' : 'opacity-0' ?>"
@@ -38,7 +38,7 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
             <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="rounded-2xl overflow-hidden shadow-lg bg-gray-100 h-96">
+        <div class="rounded-2xl overflow-hidden shadow-lg bg-gray-100 dark:bg-gray-800 h-96">
             <img src="<?= htmlspecialchars($firstImage) ?>" alt="<?= htmlspecialchars($item['name']) ?>"
                  class="w-full h-full object-contain">
         </div>
@@ -61,23 +61,23 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
         </div>
 
         <table class="w-full text-sm mb-5">
-            <tbody class="divide-y divide-gray-100">
-                <tr><td class="py-2 text-gray-500 w-40">Category</td><td class="py-2 font-medium"><i class="fa-solid fa-<?= htmlspecialchars($item['category_icon']) ?> mr-1 text-amber-500"></i><?= htmlspecialchars($item['category_name']) ?></td></tr>
-                <?php if ($item['manufacturer']): ?><tr><td class="py-2 text-gray-500">Manufacturer</td><td class="py-2 font-medium"><?= htmlspecialchars($item['manufacturer']) ?></td></tr><?php endif; ?>
-                <?php if ($item['year']): ?><tr><td class="py-2 text-gray-500">Year</td><td class="py-2 font-medium"><?= $item['year'] ?></td></tr><?php endif; ?>
-                <?php if ($item['collection_name']): ?><tr><td class="py-2 text-gray-500">Collection</td><td class="py-2 font-medium"><?= htmlspecialchars($item['collection_name']) ?></td></tr><?php endif; ?>
-                <tr><td class="py-2 text-gray-500">Purchase Price</td><td class="py-2"><?= $item['purchase_price'] ? '$'.number_format($item['purchase_price'],2) : '<span class="text-gray-400">N/A</span>' ?></td></tr>
-                <tr><td class="py-2 text-gray-500">Est. Value</td><td class="py-2 font-bold text-green-600 text-lg"><?= $item['estimated_value'] ? '$'.number_format($item['estimated_value'],2) : 'N/A' ?></td></tr>
-                <?php if ($item['is_for_sale'] && $item['asking_price']): ?><tr><td class="py-2 text-gray-500">Asking Price</td><td class="py-2 font-bold text-blue-600 text-lg">$<?= number_format($item['asking_price'],2) ?></td></tr><?php endif; ?>
-                <tr><td class="py-2 text-gray-500">Owner</td><td class="py-2">@<?= htmlspecialchars($item['owner_username']) ?></td></tr>
-                <tr><td class="py-2 text-gray-500">Views</td><td class="py-2"><i class="fa-solid fa-eye mr-1 text-gray-400"></i><?= $item['views'] ?></td></tr>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                <tr><td class="py-2 text-gray-500 dark:text-gray-400 w-40">Category</td><td class="py-2 font-medium"><i class="fa-solid fa-<?= htmlspecialchars($item['category_icon']) ?> mr-1 text-amber-500"></i><?= htmlspecialchars($item['category_name']) ?></td></tr>
+                <?php if ($item['manufacturer']): ?><tr><td class="py-2 text-gray-500 dark:text-gray-400">Manufacturer</td><td class="py-2 font-medium"><?= htmlspecialchars($item['manufacturer']) ?></td></tr><?php endif; ?>
+                <?php if ($item['year']): ?><tr><td class="py-2 text-gray-500 dark:text-gray-400">Year</td><td class="py-2 font-medium"><?= $item['year'] ?></td></tr><?php endif; ?>
+                <?php if ($item['collection_name']): ?><tr><td class="py-2 text-gray-500 dark:text-gray-400">Collection</td><td class="py-2 font-medium"><?= htmlspecialchars($item['collection_name']) ?></td></tr><?php endif; ?>
+                <tr><td class="py-2 text-gray-500 dark:text-gray-400">Purchase Price</td><td class="py-2"><?= $item['purchase_price'] ? '$'.number_format($item['purchase_price'],2) : '<span class="text-gray-400">N/A</span>' ?></td></tr>
+                <tr><td class="py-2 text-gray-500 dark:text-gray-400">Est. Value</td><td class="py-2 font-bold text-green-600 dark:text-green-400 text-lg"><?= $item['estimated_value'] ? '$'.number_format($item['estimated_value'],2) : 'N/A' ?></td></tr>
+                <?php if ($item['is_for_sale'] && $item['asking_price']): ?><tr><td class="py-2 text-gray-500 dark:text-gray-400">Asking Price</td><td class="py-2 font-bold text-blue-600 dark:text-blue-400 text-lg">$<?= number_format($item['asking_price'],2) ?></td></tr><?php endif; ?>
+                <tr><td class="py-2 text-gray-500 dark:text-gray-400">Owner</td><td class="py-2">@<?= htmlspecialchars($item['owner_username']) ?></td></tr>
+                <tr><td class="py-2 text-gray-500 dark:text-gray-400">Views</td><td class="py-2"><i class="fa-solid fa-eye mr-1 text-gray-400"></i><?= $item['views'] ?></td></tr>
             </tbody>
         </table>
 
         <?php if ($item['tags']): ?>
         <div class="flex flex-wrap gap-2 mb-5">
             <?php foreach ($item['tags'] as $tag): ?>
-            <a href="/collectibles?q=<?= urlencode($tag) ?>" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs hover:bg-amber-100 hover:text-amber-800 transition">
+            <a href="/collectibles?q=<?= urlencode($tag) ?>" class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs hover:bg-amber-100 hover:text-amber-800 transition">
                 #<?= htmlspecialchars($tag) ?>
             </a>
             <?php endforeach; ?>
@@ -88,7 +88,7 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
         <div class="flex flex-wrap gap-3">
             <?php if ($session): ?>
                 <?php if ($session['id'] == $item['user_id']): ?>
-                <a href="/collectibles/<?= $item['id'] ?>/edit" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold hover:border-amber-400 hover:text-amber-600 transition">
+                <a href="/collectibles/<?= $item['id'] ?>/edit" class="px-5 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-semibold hover:border-amber-400 hover:text-amber-600 transition">
                     <i class="fa-solid fa-pen mr-2"></i>Edit
                 </a>
                 <form action="/collectibles/<?= $item['id'] ?>/delete" method="POST" onsubmit="return confirm('Delete this collectible?')">
@@ -108,7 +108,7 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
                     </a>
                     <?php endif; ?>
                     <form action="/collectibles/<?= $item['id'] ?>/wishlist" method="POST">
-                        <button type="submit" class="px-5 py-2.5 border <?= $inWishlist ? 'bg-amber-400 border-amber-400 text-gray-900' : 'border-gray-300 text-gray-600 hover:border-amber-400 hover:text-amber-600' ?> rounded-lg text-sm font-semibold transition">
+                        <button type="submit" class="px-5 py-2.5 border <?= $inWishlist ? 'bg-amber-400 border-amber-400 text-gray-900' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-amber-400 hover:text-amber-600' ?> rounded-lg text-sm font-semibold transition">
                             <i class="fa-<?= $inWishlist ? 'solid' : 'regular' ?> fa-heart mr-2"></i>
                             <?= $inWishlist ? 'Wishlisted' : 'Add to Wishlist' ?>
                         </button>
@@ -122,9 +122,9 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
 </div>
 
 <?php if ($item['description']): ?>
-<div class="mt-8 bg-white rounded-xl shadow p-6">
+<div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow p-6">
     <h3 class="font-bold text-lg mb-3">Description</h3>
-    <p class="text-gray-700 leading-relaxed"><?= nl2br(htmlspecialchars($item['description'])) ?></p>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed"><?= nl2br(htmlspecialchars($item['description'])) ?></p>
 </div>
 <?php endif; ?>
 
@@ -134,18 +134,18 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
 
 <!-- AI Value Estimate Modal -->
 <div id="aiValModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg flex items-center gap-2">
-                <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
+                <i class="fa-solid fa-wand-magic-sparkles text-violet-600 dark:text-violet-400"></i>
                 AI Value Estimate
             </h3>
             <button onclick="document.getElementById('aiValModal').classList.add('hidden')"
-                class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl leading-none">&times;</button>
         </div>
         <div id="aiValContent" class="text-center py-4">
             <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-500 mb-2 block"></i>
-            <p class="text-sm text-gray-500">Asking Gemini AI…</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Asking Gemini AI…</p>
         </div>
     </div>
 </div>
@@ -178,14 +178,14 @@ async function aiEstimateValue() {
 
         content.innerHTML = `
             <div class="text-center mb-4">
-                <p class="text-4xl font-extrabold text-violet-700">$${parseFloat(data.estimate).toFixed(2)}</p>
-                <p class="text-sm text-gray-500 mt-1">Estimated market value</p>
+                <p class="text-4xl font-extrabold text-violet-700 dark:text-violet-400">$${parseFloat(data.estimate).toFixed(2)}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Estimated market value</p>
             </div>
-            <div class="flex justify-between text-sm text-gray-600 bg-gray-50 rounded-lg px-4 py-3 mb-4">
+            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-lg px-4 py-3 mb-4">
                 <span>Range: <strong>$${parseFloat(data.min).toFixed(2)}</strong> – <strong>$${parseFloat(data.max).toFixed(2)}</strong></span>
             </div>
-            <p class="text-xs text-gray-500 italic">${data.reasoning || ''}</p>
-            <p class="text-xs text-gray-400 mt-3">AI estimates are for reference only and may not reflect actual market prices.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 italic">${data.reasoning || ''}</p>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-3">AI estimates are for reference only and may not reflect actual market prices.</p>
         `;
     } catch (e) {
         content.innerHTML = `<p class="text-red-600 text-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${e.message || 'Request failed. Try again.'}</p>`;

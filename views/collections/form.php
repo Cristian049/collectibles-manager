@@ -1,6 +1,6 @@
 <?php $isEdit = !empty($collection); ?>
 <div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-2xl shadow p-8">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-8">
         <h1 class="text-2xl font-bold mb-6">
             <i class="fa-solid fa-<?= $isEdit ? 'pen' : 'folder-plus' ?> text-amber-500 mr-2"></i>
             <?= $isEdit ? "Edit — " . htmlspecialchars($collection['name']) : 'New Collection' ?>
@@ -11,12 +11,12 @@
                 <label class="block text-sm font-semibold mb-1.5">Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" required maxlength="150"
                     value="<?= htmlspecialchars($collection['name'] ?? '') ?>"
-                    class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
             <div>
                 <label class="block text-sm font-semibold mb-1.5">Description</label>
                 <textarea name="description" rows="3"
-                    class="w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"><?= htmlspecialchars($collection['description'] ?? '') ?></textarea>
+                    class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"><?= htmlspecialchars($collection['description'] ?? '') ?></textarea>
             </div>
             <div>
                 <label class="block text-sm font-semibold mb-1.5">Cover Image</label>
@@ -37,7 +37,7 @@
                 <button type="submit" class="px-8 py-2.5 bg-amber-400 text-gray-900 font-bold rounded-lg hover:bg-amber-300">
                     <?= $isEdit ? 'Save Changes' : 'Create Collection' ?>
                 </button>
-                <a href="<?= $isEdit ? "/collections/{$collection['id']}" : '/collections' ?>" class="px-6 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50">Cancel</a>
+                <a href="<?= $isEdit ? "/collections/{$collection['id']}" : '/collections' ?>" class="px-6 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</a>
             </div>
         </form>
     </div>

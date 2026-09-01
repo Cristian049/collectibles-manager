@@ -37,6 +37,110 @@ Handlebars.registerHelper('truncate', (str, len) =>
 Handlebars.registerHelper('eq', (a, b) => a == b);
 Handlebars.registerHelper('or', (a, b) => a || b);
 
+// ── UI helpers: theme, toasts, skeletons, menus ──────────────────────────────
+
+const UI = {
+    // Dark-mode toggle (persisted in localStorage; no-FOUC script lives in the layout <head>)
+    toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    },
+
+    // Animated toast notification. type: 'success' | 'error' | 'info'
+    toast(message, type = 'info', duration = 4000) {
+        const host = document.getElementById('toast-container');
+        if (!host) return;
+
+        const palette = {
+            success: { border: 'border-green-500', icon: 'fa-circle-check text-green-500' },
+            error:   { border: 'border-red-500',   icon: 'fa-triangle-exclamation text-red-500' },
+            info:    { border: 'border-amber-500', icon: 'fa-circle-info text-amber-500' },
+        }[type] || { border: 'border-amber-500', icon: 'fa-circle-info text-amber-500' };
+
+        const el = document.createElement('div');
+        el.className = `toast-enter flex items-start gap-3 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 `
+            + `shadow-lg rounded-lg border-l-4 ${palette.border} px-4 py-3 text-sm`;
+        el.setAttribute('role', 'status');
+        el.innerHTML =
+            `<i class="fa-solid ${palette.icon} mt-0.5"></i>` +
+            `<span class="flex-1"></span>` +
+            `<button aria-label="Dismiss" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 leading-none">&times;</button>`;
+        el.querySelector('span').textContent = message;
+
+        const dismiss = () => {
+            el.classList.remove('toast-enter');
+            el.classList.add('toast-leave');
+            el.addEventListener('animationend', () => el.remove(), { once: true });
+        };
+        el.querySelector('button').addEventListener('click', dismiss);
+        host.appendChild(el);
+        if (duration > 0) setTimeout(dismiss, duration);
+    },
+
+    // Fill a grid container with shimmering placeholder cards while data loads
+    showSkeleton(containerId, count = 8) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = Array.from({ length: count }).map(() => `
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+                <div class="skeleton w-full h-44"></div>
+                <div class="p-3 space-y-2">
+                    <div class="skeleton h-3.5 w-3/4 rounded"></div>
+                    <div class="skeleton h-3 w-1/2 rounded"></div>
+                    <div class="skeleton h-3 w-1/3 rounded mt-3"></div>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    // Wire up nav interactions — called once on DOMContentLoaded from the layout
+    initUI() {
+        // Theme toggle
+        document.getElementById('theme-toggle')?.addEventListener('click', () => UI.toggleTheme());
+
+        // Mobile menu
+        const mToggle = document.getElementById('mobile-menu-toggle');
+        const mMenu   = document.getElementById('mobile-menu');
+        const mIcon   = document.getElementById('mobile-menu-icon');
+        mToggle?.addEventListener('click', () => {
+            const open = mMenu.classList.toggle('hidden') === false;
+            mToggle.setAttribute('aria-expanded', String(open));
+            mIcon?.classList.toggle('fa-bars', !open);
+            mIcon?.classList.toggle('fa-xmark', open);
+        });
+
+        // Click-based dropdowns
+        document.querySelectorAll('[data-dropdown]').forEach((root) => {
+            const btn   = root.querySelector('[data-dropdown-toggle]');
+            const menu  = root.querySelector('[data-dropdown-menu]');
+            const caret = root.querySelector('[data-dropdown-caret]');
+            if (!btn || !menu) return;
+
+            const close = () => {
+                menu.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                caret?.classList.remove('rotate-180');
+            };
+            const open = () => {
+                menu.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                caret?.classList.add('rotate-180');
+            };
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menu.classList.contains('hidden') ? open() : close();
+            });
+            document.addEventListener('click', (e) => {
+                if (!root.contains(e.target)) close();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') close();
+            });
+        });
+    },
+};
+
 // ── Compiled Templates ────────────────────────────────────────────────────────
 
 const TEMPLATES = {};
@@ -60,7 +164,7 @@ const CollectHub = {
         if (!container) return;
 
         if (!items || !items.length) {
-            container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400">
+            container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400 dark:text-gray-500">
                 <i class="fa-solid fa-inbox text-4xl mb-3 block opacity-40"></i><p>Nothing here yet.</p></div>`;
             return;
         }
@@ -72,7 +176,7 @@ const CollectHub = {
         if (!tpl) {
             tpl = Handlebars.compile(`
                 {{#each items}}
-                <div class="bg-white rounded-xl shadow hover:shadow-md transition overflow-hidden group">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow hover:shadow-md dark:shadow-black/20 transition overflow-hidden group">
                     <div class="relative">
                         <img src="{{firstImage images}}" alt="{{name}}"
                              class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300">
@@ -85,13 +189,13 @@ const CollectHub = {
                     </div>
                     <div class="p-3">
                         <p class="font-semibold text-sm truncate">{{truncate name 50}}</p>
-                        <p class="text-xs text-gray-500 mb-2">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
                             <i class="fa-solid fa-tag mr-1"></i>{{category_name}}{{#if year}} · {{year}}{{/if}}
                         </p>
                         <div class="flex items-center justify-between">
-                            <span class="text-green-600 font-bold text-sm">{{formatPrice estimated_value}}</span>
+                            <span class="text-green-600 dark:text-green-400 font-bold text-sm">{{formatPrice estimated_value}}</span>
                             <a href="/collectibles/{{id}}"
-                               class="text-xs px-2 py-1 border border-gray-300 rounded hover:border-amber-400 hover:text-amber-600 transition">
+                               class="text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded hover:border-amber-400 hover:text-amber-600 transition">
                                 View
                             </a>
                         </div>
@@ -112,7 +216,7 @@ const CollectHub = {
         const tpl = getTemplate('tpl-category') || Handlebars.compile(`
             {{#each categories}}
             <a href="/collectibles?category={{id}}"
-               class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 rounded-lg text-sm hover:border-amber-400 hover:text-amber-600 bg-white transition">
+               class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm hover:border-amber-400 hover:text-amber-600 bg-white dark:bg-gray-800 transition">
                 <i class="fa-solid fa-{{icon}}"></i> {{name}}
             </a>
             {{/each}}
@@ -127,6 +231,7 @@ const CollectHub = {
         if (!canvas || !data.length) return;
 
         const palette = ['#f59e0b','#3b82f6','#10b981','#8b5cf6','#ef4444','#06b6d4','#f97316','#84cc16'];
+        const isDark  = document.documentElement.classList.contains('dark');
 
         new Chart(canvas, {
             type: 'doughnut',
@@ -136,13 +241,13 @@ const CollectHub = {
                     data:            data.map(d => parseFloat(d.total)),
                     backgroundColor: palette.slice(0, data.length),
                     borderWidth: 2,
-                    borderColor: '#fff',
+                    borderColor: isDark ? '#1f2937' : '#fff',
                 }],
             },
             options: {
                 responsive: true,
                 plugins: {
-                    legend: { position: 'right' },
+                    legend: { position: 'right', labels: { color: isDark ? '#d1d5db' : '#374151' } },
                     tooltip: {
                         callbacks: {
                             label: (ctx) => ` $${ctx.parsed.toFixed(2)}`,
@@ -186,3 +291,9 @@ const CollectHub = {
         this.goSlide((this._slide - 1 + this._totalSlides) % this._totalSlides);
     },
 };
+
+// Expose UI helpers through the CollectHub namespace (used by the layout & views)
+CollectHub.toast        = UI.toast;
+CollectHub.showSkeleton = UI.showSkeleton;
+CollectHub.initUI       = UI.initUI;
+CollectHub.toggleTheme  = UI.toggleTheme;

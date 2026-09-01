@@ -1,9 +1,12 @@
 /* Custom styles on top of Tailwind */
 
+:root { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
 body { font-family: 'Inter', system-ui, sans-serif; }
 
-/* Smooth nav dropdown */
-.group:hover .group-hover\:opacity-100 { transition-delay: 0ms; }
+/* Smooth colour transition when toggling dark mode */
+body, .theme-transition { transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
 
 /* Image carousel */
 [data-slide] { transition: opacity 0.3s ease; }
@@ -17,8 +20,53 @@ input[type="file"]::file-selector-button { transition: background-color 0.2s; }
 
 /* Table alternating rows */
 tbody tr:nth-child(even) { background-color: #fafafa; }
+html.dark tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.03); }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: #f1f1f1; }
 ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 3px; }
+html.dark ::-webkit-scrollbar-track { background: #1f2937; }
+
+/* ── Skeleton loading shimmer ─────────────────────────────────────────────── */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #e5e7eb;
+}
+html.dark .skeleton { background-color: #374151; }
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: shimmer 1.4s infinite;
+}
+html.dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* ── Toast animation ──────────────────────────────────────────────────────── */
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(1.5rem); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes toast-out {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(1.5rem); }
+}
+.toast-enter { animation: toast-in .28s cubic-bezier(.21,1.02,.73,1) both; }
+.toast-leave { animation: toast-out .22s ease-in both; }
+
+/* Fade-in for page content */
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+main > * { animation: fade-in-up .3s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::after, ::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
