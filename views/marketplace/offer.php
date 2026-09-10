@@ -37,6 +37,25 @@
                     placeholder="Leave blank to negotiate">
             </div>
 
+            <?php if ($item['is_for_trade'] && !empty($myItems)): ?>
+            <div id="trade-items-block" class="hidden">
+                <label class="block text-sm font-semibold mb-1.5">Items you're offering in the trade</label>
+                <div class="max-h-56 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg divide-y divide-gray-100 dark:divide-gray-700">
+                    <?php foreach ($myItems as $mine): $mi = $mine['images'][0]['url'] ?? '/assets/img/placeholder.png'; ?>
+                    <label class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 has-[:checked]:bg-blue-50 dark:has-[:checked]:bg-blue-500/10">
+                        <input type="checkbox" name="offered_items[]" value="<?= (int) $mine['id'] ?>" class="accent-blue-500">
+                        <img src="<?= htmlspecialchars($mi) ?>" alt="" class="w-9 h-9 object-cover rounded border dark:border-gray-600">
+                        <span class="min-w-0">
+                            <span class="block text-sm font-medium truncate"><?= htmlspecialchars($mine['name']) ?></span>
+                            <span class="block text-xs text-gray-400"><?= htmlspecialchars($mine['category_name'] ?? '') ?><?= $mine['estimated_value'] ? ' · est. $' . number_format((float) $mine['estimated_value'], 0) : '' ?></span>
+                        </span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Tick one or more of your own items to put on the table.</p>
+            </div>
+            <?php endif; ?>
+
             <div>
                 <label class="block text-sm font-semibold mb-1.5">Message <span class="text-gray-400 dark:text-gray-500 font-normal">optional</span></label>
                 <textarea name="message" rows="4"
@@ -53,3 +72,16 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Reveal the "items you're offering" picker only for trade-type offers
+    (function () {
+        const block = document.getElementById('trade-items-block');
+        if (!block) return;
+        document.querySelectorAll('input[name="type"]').forEach((r) => {
+            r.addEventListener('change', () => {
+                block.classList.toggle('hidden', r.value !== 'trade' || !r.checked);
+            });
+        });
+    })();
+</script>

@@ -64,7 +64,9 @@ class CollectibleController extends Controller
             $inWishlist = (bool) $stmt->fetch();
         }
 
-        $this->render('collectibles/show', compact('item', 'inWishlist'));
+        $liveAuction = (new \App\Repositories\AuctionRepository())->liveForCollectible($item['id']);
+
+        $this->render('collectibles/show', compact('item', 'inWishlist', 'liveAuction'));
     }
 
     public function getNew(array $params): void

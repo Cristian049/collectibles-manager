@@ -12,9 +12,11 @@
 <?php else: ?>
 <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
     <?php foreach ($collections as $col): ?>
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow hover:shadow-md dark:shadow-black/20 transition overflow-hidden group">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm ring-1 ring-black/5 dark:ring-white/10 hover:-translate-y-1 hover:shadow-lg hover:ring-amber-400/60 transition duration-200 overflow-hidden group">
         <?php if ($col['cover_image']): ?>
-        <img src="<?= htmlspecialchars($col['cover_image']) ?>" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300">
+        <div class="overflow-hidden">
+        <img src="<?= htmlspecialchars($col['cover_image']) ?>" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300 ease-out">
+        </div>
         <?php else: ?>
         <div class="w-full h-40 bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
             <i class="fa-solid fa-folder-open text-amber-400 text-4xl"></i>

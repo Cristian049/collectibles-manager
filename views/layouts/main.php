@@ -59,6 +59,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             CollectHub.initUI();
+            CollectHub.notifications.init();
             // Surface server-side flash messages as toasts
             <?php foreach ($flashSuccess ?? [] as $m): ?>
             CollectHub.toast(<?= json_encode($m) ?>, 'success');

@@ -176,10 +176,10 @@ const CollectHub = {
         if (!tpl) {
             tpl = Handlebars.compile(`
                 {{#each items}}
-                <div class="bg-white dark:bg-gray-800 rounded-xl shadow hover:shadow-md dark:shadow-black/20 transition overflow-hidden group">
-                    <div class="relative">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm ring-1 ring-black/5 dark:ring-white/10 hover:-translate-y-1 hover:shadow-lg hover:ring-amber-400/60 transition duration-200 overflow-hidden group">
+                    <div class="relative overflow-hidden">
                         <img src="{{firstImage images}}" alt="{{name}}"
-                             class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300">
+                             class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300 ease-out">
                         <span class="absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-semibold {{conditionClass condition}}">
                             {{condition}}
                         </span>
@@ -216,8 +216,8 @@ const CollectHub = {
         const tpl = getTemplate('tpl-category') || Handlebars.compile(`
             {{#each categories}}
             <a href="/collectibles?category={{id}}"
-               class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm hover:border-amber-400 hover:text-amber-600 bg-white dark:bg-gray-800 transition">
-                <i class="fa-solid fa-{{icon}}"></i> {{name}}
+               class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-200 hover:border-amber-400 hover:text-amber-600 bg-white dark:bg-gray-800 transition">
+                <i class="fa-solid fa-{{icon}} text-gray-400 dark:text-gray-500"></i> {{name}}
             </a>
             {{/each}}
         `);
@@ -290,6 +290,52 @@ const CollectHub = {
     prevSlide() {
         this.goSlide((this._slide - 1 + this._totalSlides) % this._totalSlides);
     },
+
+    // ── Countdown timers ─────────────────────────────────────────────────────
+
+    /**
+     * Tick a countdown into `el`. `endsAt` / `serverNow` are "YYYY-MM-DDTHH:MM:SS"
+     * on the same server clock; we use the delta so the viewer's timezone is
+     * irrelevant. Returns a handle with .setEndsAt() (anti-snipe) and .stop().
+     */
+    startCountdown(el, endsAt, serverNow, onExpire) {
+        const parse = (s) => Date.parse(s.replace(' ', 'T'));
+        let skew    = Date.now() - parse(serverNow);   // localNow - serverNow
+        let target  = parse(endsAt);
+        let done    = false;
+        let timer   = null;
+
+        const fmt = (ms) => {
+            if (ms <= 0) return 'ended';
+            const s = Math.floor(ms / 1000);
+            const d = Math.floor(s / 86400);
+            const h = Math.floor((s % 86400) / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const ss = s % 60;
+            if (d > 0) return `${d}d ${h}h ${m}m`;
+            if (h > 0) return `${h}h ${m}m ${String(ss).padStart(2, '0')}s`;
+            return `${m}:${String(ss).padStart(2, '0')}`;
+        };
+
+        const tick = () => {
+            const remaining = target - (Date.now() - skew);
+            el.textContent = fmt(remaining);
+            el.classList.toggle('text-red-500', remaining > 0 && remaining < 60000);
+            if (remaining <= 0 && !done) {
+                done = true;
+                clearInterval(timer);
+                if (onExpire) onExpire();
+            }
+        };
+
+        tick();
+        timer = setInterval(tick, 1000);
+
+        return {
+            setEndsAt(newEndsAt) { target = parse(newEndsAt); done = false; },
+            stop() { clearInterval(timer); },
+        };
+    },
 };
 
 // Expose UI helpers through the CollectHub namespace (used by the layout & views)
@@ -297,3 +343,194 @@ CollectHub.toast        = UI.toast;
 CollectHub.showSkeleton = UI.showSkeleton;
 CollectHub.initUI       = UI.initUI;
 CollectHub.toggleTheme  = UI.toggleTheme;
+
+// ── Notifications centre ─────────────────────────────────────────────────────
+
+CollectHub.notifications = {
+    // Poll the notifications endpoint every 20s and refresh the bell badge + list.
+    init() {
+        if (!document.getElementById('notif-bell')) return;
+
+        document.getElementById('notif-markall')?.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await fetch('/notifications/read', { method: 'POST' });
+            this.refresh();
+        });
+
+        this.refresh();
+        setInterval(() => this.refresh(), 20000);
+    },
+
+    async refresh() {
+        let data;
+        try {
+            data = await (await fetch('/api/notifications', { headers: { Accept: 'application/json' } })).json();
+        } catch (e) { return; }
+
+        const badge = document.getElementById('notif-badge');
+        if (badge) {
+            badge.textContent = data.unread > 9 ? '9+' : data.unread;
+            badge.hidden = data.unread === 0;
+        }
+
+        const list = document.getElementById('notif-list');
+        if (!list) return;
+        if (!data.items.length) {
+            list.innerHTML = `<p class="px-4 py-6 text-center text-sm text-gray-400 dark:text-gray-500">No notifications yet.</p>`;
+            return;
+        }
+        const esc = (s) => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
+        list.innerHTML = data.items.map((n) => `
+            <a href="${esc(n.link || '#')}" data-id="${n.id}"
+               class="notif-item flex gap-3 px-4 py-3 border-b border-gray-100 dark:border-gray-700 last:border-0
+                      hover:bg-gray-50 dark:hover:bg-gray-700/50 ${n.is_read ? 'opacity-60' : ''}">
+                <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 ${n.is_read ? 'bg-transparent' : 'bg-amber-400'}"></span>
+                <span class="min-w-0">
+                    <span class="block text-sm font-semibold truncate">${esc(n.title)}</span>
+                    ${n.body ? `<span class="block text-xs text-gray-500 dark:text-gray-400">${esc(n.body)}</span>` : ''}
+                    <span class="block text-[11px] text-gray-400 mt-0.5">${timeAgo(n.created_at)}</span>
+                </span>
+            </a>`).join('');
+
+        list.querySelectorAll('.notif-item').forEach((a) => {
+            a.addEventListener('click', () => {
+                fetch(`/notifications/${a.dataset.id}/read`, { method: 'POST' });
+            });
+        });
+    },
+};
+
+// ── Auction room (detail page) ──────────────────────────────────────────────
+
+CollectHub.auction = {
+    init(id, opts = {}) {
+        this.id      = id;
+        this.opts    = opts;
+        this.form    = document.getElementById('bid-form');
+        this.cd      = null;
+
+        const cdEl = document.getElementById('auction-countdown');
+        if (cdEl) {
+            this.cd = CollectHub.startCountdown(
+                cdEl, cdEl.dataset.endsAt, cdEl.dataset.serverNow,
+                () => this.refresh()
+            );
+        }
+
+        this.form?.addEventListener('submit', (e) => this.submitBid(e));
+
+        this._timer = setInterval(() => this.refresh(), 4000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) this.refresh();
+        });
+    },
+
+    async submitBid(e) {
+        e.preventDefault();
+        const input = this.form.querySelector('[name="amount"]');
+        const btn   = this.form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+
+        try {
+            const res  = await fetch(`/auctions/${this.id}/bid`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ amount: input.value }),
+            });
+            const data = await res.json();
+            if (data.error) { UI.toast(data.error, 'error'); return; }
+
+            UI.toast(data.extended ? "Bid placed — timer extended!" : "You're the highest bidder!", 'success');
+            this.apply(data.auction);
+            input.value = '';
+        } catch (err) {
+            UI.toast('Network error, try again.', 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    async refresh() {
+        let a;
+        try {
+            a = await (await fetch(`/api/auctions/${this.id}`, { headers: { Accept: 'application/json' } })).json();
+        } catch (e) { return; }
+        if (a && !a.error) this.apply(a);
+    },
+
+    apply(a) {
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        const money = (n) => '$' + Number(n).toFixed(2);
+
+        set('a-current', a.current_bid != null ? money(a.current_bid) : money(a.start_price) + ' (start)');
+        set('a-bidcount', a.bid_count);
+        set('a-leader', a.bidder_username ? '@' + a.bidder_username : '—');
+
+        const minEl = document.getElementById('a-min');
+        if (minEl) minEl.textContent = money(a.min_next_bid);
+        const input = this.form?.querySelector('[name="amount"]');
+        if (input) { input.min = a.min_next_bid; input.placeholder = 'min ' + money(a.min_next_bid); }
+
+        const reserveEl = document.getElementById('a-reserve');
+        if (reserveEl && a.has_reserve) {
+            reserveEl.textContent = a.reserve_met ? 'Reserve met' : 'Reserve not met';
+            reserveEl.className = 'text-xs font-semibold ' + (a.reserve_met ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400');
+        }
+
+        // anti-snipe extension
+        if (this.cd && document.getElementById('auction-countdown')?.dataset.endsAt !== a.ends_at) {
+            document.getElementById('auction-countdown').dataset.endsAt = a.ends_at;
+            this.cd.setEndsAt(a.ends_at);
+        }
+
+        // you-are-winning / outbid banner
+        const banner = document.getElementById('a-yourstatus');
+        if (banner && this.opts.userId) {
+            if (a.status !== 'live') {
+                banner.hidden = true;
+            } else if (a.current_bidder_id === this.opts.userId) {
+                banner.hidden = false;
+                banner.textContent = "You're winning this auction";
+                banner.className = 'mb-3 text-sm font-semibold text-green-700 bg-green-100 dark:bg-green-900/40 dark:text-green-300 rounded-lg px-3 py-2';
+            } else if (a.bids.some(b => b.bidder === this.opts.username)) {
+                banner.hidden = false;
+                banner.textContent = "You've been outbid";
+                banner.className = 'mb-3 text-sm font-semibold text-red-700 bg-red-100 dark:bg-red-900/40 dark:text-red-300 rounded-lg px-3 py-2';
+            } else {
+                banner.hidden = true;
+            }
+        }
+
+        // bid history
+        const hist = document.getElementById('a-history');
+        if (hist) {
+            hist.innerHTML = a.bids.length
+                ? a.bids.map(b => `<tr class="border-b border-gray-100 dark:border-gray-700 last:border-0">
+                        <td class="py-1.5 pr-3">@${b.bidder}</td>
+                        <td class="py-1.5 text-right font-semibold">${money(b.amount)}</td>
+                        <td class="py-1.5 pl-3 text-right text-gray-400 text-xs">${timeAgo(b.created_at)}</td></tr>`).join('')
+                : `<tr><td colspan="3" class="py-3 text-center text-gray-400 text-sm">No bids yet — be the first.</td></tr>`;
+        }
+
+        if (a.status !== 'live') {
+            this.cd?.stop();
+            clearInterval(this._timer);
+            const box = document.getElementById('bid-box');
+            if (box && !box.dataset.ended) {
+                box.dataset.ended = '1';
+                box.innerHTML = `<p class="text-center text-sm font-semibold py-3">
+                    ${a.status === 'settled' ? 'Auction won by @' + (a.bidder_username || '—') : 'Auction ended — no sale'}</p>`;
+            }
+        }
+    },
+};
+
+function timeAgo(dt) {
+    const then = Date.parse(String(dt).replace(' ', 'T'));
+    if (isNaN(then)) return '';
+    const s = Math.floor((Date.now() - then) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+}

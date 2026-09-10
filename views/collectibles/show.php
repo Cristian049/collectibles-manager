@@ -92,16 +92,30 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
                     <i class="fa-solid fa-pen mr-2"></i>Edit
                 </a>
                 <form action="/collectibles/<?= $item['id'] ?>/delete" method="POST" onsubmit="return confirm('Delete this collectible?')">
-                    <button type="submit" class="px-5 py-2.5 border border-red-300 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-50 transition">
+                    <button type="submit" class="px-5 py-2.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 rounded-lg text-sm font-semibold hover:bg-red-50 dark:hover:bg-red-500/10 transition">
                         <i class="fa-solid fa-trash mr-2"></i>Delete
                     </button>
                 </form>
                 <button type="button" onclick="aiEstimateValue()"
                     id="aiValBtn"
-                    class="px-5 py-2.5 border border-violet-300 text-violet-700 rounded-lg text-sm font-semibold hover:bg-violet-50 transition">
+                    class="px-5 py-2.5 border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 rounded-lg text-sm font-semibold hover:bg-violet-50 dark:hover:bg-violet-500/10 transition">
                     <i class="fa-solid fa-wand-magic-sparkles mr-2"></i><span id="aiValBtnText">AI Estimate Value</span>
                 </button>
+                <?php if (empty($liveAuction)): ?>
+                <a href="/auctions/new?item=<?= $item['id'] ?>" class="px-5 py-2.5 border border-amber-400 text-amber-700 dark:text-amber-400 rounded-lg text-sm font-semibold hover:bg-amber-50 dark:hover:bg-amber-500/10 transition">
+                    <i class="fa-solid fa-gavel mr-2"></i>Auction this item
+                </a>
                 <?php else: ?>
+                <a href="/auctions/<?= $liveAuction['id'] ?>" class="px-5 py-2.5 bg-amber-400 text-gray-900 rounded-lg text-sm font-semibold hover:bg-amber-300 transition">
+                    <i class="fa-solid fa-gavel mr-2"></i>View live auction
+                </a>
+                <?php endif; ?>
+                <?php else: ?>
+                    <?php if (!empty($liveAuction)): ?>
+                    <a href="/auctions/<?= $liveAuction['id'] ?>" class="px-5 py-2.5 bg-amber-400 text-gray-900 rounded-lg text-sm font-semibold hover:bg-amber-300 transition">
+                        <i class="fa-solid fa-gavel mr-2"></i>Bid in auction
+                    </a>
+                    <?php endif; ?>
                     <?php if ($item['is_for_sale'] || $item['is_for_trade']): ?>
                     <a href="/marketplace/<?= $item['id'] ?>/offer" class="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition">
                         <i class="fa-solid fa-handshake mr-2"></i>Make Offer
@@ -134,7 +148,7 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
 
 <!-- AI Value Estimate Modal -->
 <div id="aiValModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm p-6">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-6">
         <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg flex items-center gap-2">
                 <i class="fa-solid fa-wand-magic-sparkles text-violet-600 dark:text-violet-400"></i>
@@ -163,28 +177,63 @@ async function aiEstimateValue() {
     btnText.textContent = 'Estimating…';
 
     const payload = new URLSearchParams({
-        name:         <?= json_encode($item['name']) ?>,
-        category:     <?= json_encode($item['category_name']) ?>,
-        condition:    <?= json_encode($item['condition']) ?>,
-        year:         <?= json_encode((string)($item['year'] ?? '')) ?>,
-        manufacturer: <?= json_encode($item['manufacturer'] ?? '') ?>,
-        tags:         <?= json_encode(implode(', ', $item['tags'] ?? [])) ?>,
+        name:           <?= json_encode($item['name']) ?>,
+        category:       <?= json_encode($item['category_name']) ?>,
+        condition:      <?= json_encode($item['condition']) ?>,
+        year:           <?= json_encode((string)($item['year'] ?? '')) ?>,
+        manufacturer:   <?= json_encode($item['manufacturer'] ?? '') ?>,
+        tags:           <?= json_encode(implode(', ', $item['tags'] ?? [])) ?>,
+        purchase_price: <?= json_encode((string)($item['purchase_price'] ?? '')) ?>,
+        currency:       'USD',
     });
+
+    const esc = (s) => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
 
     try {
         const res  = await fetch('/api/ai/estimate-value', { method: 'POST', body: payload });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
+        const symbols = { USD: '$', EUR: '€', RON: 'lei ' };
+        const sym = symbols[data.currency] || '$';
+        const money = (n) => sym + parseFloat(n).toFixed(2);
+
+        const confMap = {
+            low:    ['Low confidence',    'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'],
+            medium: ['Medium confidence', 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'],
+            high:   ['High confidence',   'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'],
+        };
+        const [confLabel, confClass] = confMap[data.confidence] || confMap.low;
+
+        const comps = (data.comparables || []).length ? `
+            <div class="mt-4 text-left">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Comparables found</p>
+                <ul class="text-xs text-gray-600 dark:text-gray-300 space-y-1 list-disc pl-4">
+                    ${data.comparables.map(c => `<li>${esc(c)}</li>`).join('')}
+                </ul>
+            </div>` : '';
+
+        const sources = (data.sources || []).length ? `
+            <div class="mt-3 text-left">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Sources</p>
+                <div class="flex flex-wrap gap-1">
+                    ${data.sources.slice(0, 6).map(s => `<a href="${esc(s.uri)}" target="_blank" rel="noopener noreferrer"
+                        class="text-[11px] px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded hover:text-amber-600 truncate max-w-[150px]">${esc(s.title)}</a>`).join('')}
+                </div>
+            </div>` : '';
+
         content.innerHTML = `
-            <div class="text-center mb-4">
-                <p class="text-4xl font-extrabold text-violet-700 dark:text-violet-400">$${parseFloat(data.estimate).toFixed(2)}</p>
+            <div class="text-center mb-3">
+                <p class="text-4xl font-extrabold text-violet-700 dark:text-violet-400">${money(data.estimate)}</p>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Estimated market value</p>
+                <span class="inline-block mt-2 text-[11px] font-semibold px-2 py-0.5 rounded-full ${confClass}">${confLabel}</span>
             </div>
-            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-lg px-4 py-3 mb-4">
-                <span>Range: <strong>$${parseFloat(data.min).toFixed(2)}</strong> – <strong>$${parseFloat(data.max).toFixed(2)}</strong></span>
+            <div class="flex justify-center text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-lg px-4 py-3 mb-3">
+                <span>Range: <strong>${money(data.min)}</strong> – <strong>${money(data.max)}</strong></span>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 italic">${data.reasoning || ''}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 italic">${esc(data.reasoning || '')}</p>
+            ${comps}
+            ${sources}
             <p class="text-xs text-gray-400 dark:text-gray-500 mt-3">AI estimates are for reference only and may not reflect actual market prices.</p>
         `;
     } catch (e) {

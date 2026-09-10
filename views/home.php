@@ -34,8 +34,8 @@
 <script id="tpl-category" type="text/x-handlebars-template">
     {{#each categories}}
     <a href="/collectibles?category={{id}}"
-       class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 rounded-lg text-sm hover:border-amber-400 hover:text-amber-600 bg-white transition">
-        <i class="fa-solid fa-{{icon}}"></i> {{name}}
+       class="flex items-center gap-2 justify-center px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-200 hover:border-amber-400 hover:text-amber-600 bg-white dark:bg-gray-800 transition">
+        <i class="fa-solid fa-{{icon}} text-gray-400 dark:text-gray-500"></i> {{name}}
     </a>
     {{/each}}
 </script>
@@ -61,10 +61,10 @@
 <!-- HBS template for collectible card -->
 <script id="tpl-collectible-card" type="text/x-handlebars-template">
     {{#each items}}
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow hover:shadow-md dark:shadow-black/20 transition overflow-hidden group">
-        <div class="relative">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm ring-1 ring-black/5 dark:ring-white/10 hover:-translate-y-1 hover:shadow-lg hover:ring-amber-400/60 transition duration-200 overflow-hidden group">
+        <div class="relative overflow-hidden">
             <img src="{{firstImage images}}" alt="{{name}}"
-                 class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300">
+                 class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300 ease-out">
             <span class="absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-semibold {{conditionClass condition}}">{{condition}}</span>
             {{#if is_for_sale}}<span class="absolute top-2 left-2 text-xs px-2 py-0.5 bg-green-500 text-white rounded-full font-semibold">For Sale</span>{{/if}}
         </div>

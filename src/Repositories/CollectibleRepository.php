@@ -150,6 +150,27 @@ class CollectibleRepository extends BaseRepository
         $this->execute("UPDATE collectibles SET views = views + 1 WHERE id = ?", [$id]);
     }
 
+    /** Hand an item to a new owner and clear all of its marketplace listings. */
+    public function transferOwnership(int $id, int $newOwnerId): void
+    {
+        $this->execute(
+            "UPDATE collectibles
+             SET user_id = ?, collection_id = NULL,
+                 is_for_sale = 0, asking_price = NULL, is_for_trade = 0,
+                 updated_at = NOW()
+             WHERE id = ?",
+            [$newOwnerId, $id]
+        );
+    }
+
+    public function ownedBy(int $userId, int $id): bool
+    {
+        return (bool) $this->queryOne(
+            "SELECT 1 AS x FROM collectibles WHERE id = ? AND user_id = ?",
+            [$id, $userId]
+        );
+    }
+
     public function forSale(int $limit = 12): array
     {
         $rows = $this->query(

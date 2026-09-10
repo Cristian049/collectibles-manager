@@ -65,10 +65,26 @@
                     <?php endif; ?>
                 </td>
             </tr>
-            <?php if ($trade['message']): ?>
+            <?php
+            $legs = $itemsByTrade[$trade['id']] ?? [];
+            if ($trade['message'] || !empty($legs['offered'])): ?>
             <tr class="bg-gray-50 dark:bg-gray-700/40">
-                <td colspan="6" class="px-4 pb-3">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 italic pl-13"><i class="fa-solid fa-comment mr-1"></i>"<?= htmlspecialchars($trade['message']) ?>"</p>
+                <td colspan="6" class="px-4 pb-3 space-y-1">
+                    <?php if (!empty($legs['offered'])): ?>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <i class="fa-solid fa-right-left mr-1"></i><?= $isSeller ? '@' . htmlspecialchars($trade['buyer_username']) . ' offers:' : 'You offered:' ?>
+                        <?php foreach ($legs['offered'] as $oi): ?>
+                        <span class="inline-flex items-center gap-1 ml-1 px-2 py-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded">
+                            <?= htmlspecialchars($oi['name']) ?>
+                        </span>
+                        <?php endforeach; ?>
+                        <span class="mx-1">for</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded font-medium"><?= htmlspecialchars($trade['collectible_name']) ?></span>
+                    </p>
+                    <?php endif; ?>
+                    <?php if ($trade['message']): ?>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 italic"><i class="fa-solid fa-comment mr-1"></i>"<?= htmlspecialchars($trade['message']) ?>"</p>
+                    <?php endif; ?>
                 </td>
             </tr>
             <?php endif; ?>

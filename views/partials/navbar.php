@@ -17,6 +17,9 @@
                 <a href="/marketplace" class="text-gray-300 hover:text-white transition text-sm">
                     <i class="fa-solid fa-store mr-1"></i>Marketplace
                 </a>
+                <a href="/auctions" class="text-gray-300 hover:text-white transition text-sm">
+                    <i class="fa-solid fa-gavel mr-1"></i>Auctions
+                </a>
             </div>
 
             <!-- Desktop search -->
@@ -41,6 +44,27 @@
                 </button>
 
                 <?php if ($session): ?>
+                <!-- Notifications -->
+                <div class="relative" data-dropdown>
+                    <button type="button" id="notif-bell" data-dropdown-toggle aria-expanded="false" aria-haspopup="true"
+                        aria-label="Notifications"
+                        class="relative w-9 h-9 flex items-center justify-center rounded-md text-gray-300 hover:text-white hover:bg-gray-700 transition">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="notif-badge" hidden
+                            class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <div data-dropdown-menu
+                        class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1rem)] bg-white dark:bg-gray-800 rounded-lg shadow-xl text-gray-700 dark:text-gray-200 ring-1 ring-black/5 dark:ring-white/10 hidden overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                            <span class="text-sm font-bold">Notifications</span>
+                            <button id="notif-markall" class="text-xs text-amber-600 dark:text-amber-400 hover:underline">Mark all read</button>
+                        </div>
+                        <div id="notif-list" class="max-h-96 overflow-y-auto">
+                            <p class="px-4 py-6 text-center text-sm text-gray-400 dark:text-gray-500">Loading…</p>
+                        </div>
+                    </div>
+                </div>
+
                 <a href="/collectibles/new" class="hidden md:flex items-center gap-1 px-3 py-1.5 bg-amber-400 text-gray-900 rounded-md text-sm font-semibold hover:bg-amber-300">
                     <i class="fa-solid fa-plus"></i> Add Item
                 </a>
@@ -107,6 +131,9 @@
             </a>
             <a href="/marketplace" class="block px-3 py-2 rounded-md text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
                 <i class="fa-solid fa-store mr-2 w-4"></i>Marketplace
+            </a>
+            <a href="/auctions" class="block px-3 py-2 rounded-md text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
+                <i class="fa-solid fa-gavel mr-2 w-4"></i>Auctions
             </a>
             <?php if ($session): ?>
             <hr class="border-gray-700">

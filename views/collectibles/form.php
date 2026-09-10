@@ -116,7 +116,7 @@
                     <label class="text-sm font-semibold">Description</label>
                     <button type="button" id="aiDescBtn"
                         onclick="aiGenerateDescription()"
-                        class="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-lg hover:bg-violet-100 transition font-semibold">
+                        class="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 rounded-lg hover:bg-violet-100 dark:hover:bg-violet-500/20 transition font-semibold">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span id="aiDescBtnText">AI Generate</span>
                     </button>

@@ -60,12 +60,14 @@ html.dark .skeleton::after {
 .toast-enter { animation: toast-in .28s cubic-bezier(.21,1.02,.73,1) both; }
 .toast-leave { animation: toast-out .22s ease-in both; }
 
-/* Fade-in for page content */
+/* Fade-in for page content — on <main> itself only.
+   (Animating every child left a permanent transform on them, which created a
+    containing block and made card hover transforms janky.) */
 @keyframes fade-in-up {
     from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
+    to   { opacity: 1; transform: none; }
 }
-main > * { animation: fade-in-up .3s ease both; }
+main { animation: fade-in-up .25s ease; }
 
 @media (prefers-reduced-motion: reduce) {
     *, ::after, ::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }

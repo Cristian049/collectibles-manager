@@ -24,6 +24,9 @@ class Database
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES   => false,
                 ]);
+                // Align MySQL's clock (NOW(), CURRENT_TIMESTAMP) with PHP's, so
+                // countdowns and "expired" checks agree between the two.
+                self::$instance->exec("SET time_zone = '" . (new \DateTime())->format('P') . "'");
             } catch (PDOException $e) {
                 die(json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]));
             }
