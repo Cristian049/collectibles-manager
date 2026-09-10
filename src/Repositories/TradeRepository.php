@@ -49,17 +49,6 @@ class TradeRepository extends BaseRepository
         );
     }
 
-    /** Create a trade that is already finalised (used by auction settlement). */
-    public function createCompleted(array $data): int
-    {
-        return $this->insertAndGetId(
-            "INSERT INTO trades (buyer_id, seller_id, collectible_id, type, price, message, status, created_at, updated_at)
-             VALUES (?,?,?,?,?,?,'completed',NOW(),NOW())",
-            [$data['buyer_id'], $data['seller_id'], $data['collectible_id'],
-             $data['type'], $data['price'] ?: null, $data['message'] ?? null]
-        );
-    }
-
     public function updateStatus(int $id, string $status): bool
     {
         return $this->execute(

@@ -209,9 +209,8 @@ $insItem = $pdo->prepare(
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
 );
 
-$itemIds     = [];
-$itemIdByName = [];
-$forSaleIds  = [];   // [ownerUsername => [id, ...]] — used to build trades / wishlists
+$itemIds    = [];
+$forSaleIds = [];   // [ownerUsername => [id, ...]] — used to build trades / wishlists
 foreach ($C as $row) {
     [$owner, $collKey, $catId, $name, $year, $maker, $cond, $buy, $est,
      $forSale, $asking, $forTrade, $tags, $seed, $imgN, $days] = $row;
@@ -244,7 +243,6 @@ foreach ($C as $row) {
     ]);
     $id = (int) $pdo->lastInsertId();
     $itemIds[] = $id;
-    $itemIdByName[$name] = ['id' => $id, 'owner' => $owner];
     if ($forSale) {
         $forSaleIds[$owner][] = $id;
     }
@@ -336,85 +334,6 @@ foreach ($userId as $uname => $uid) {
     }
 }
 echo "Inserted {$wishCount} wishlist entries.\n";
-
-/* ─────────────────────────── auctions ─────────────────────────── */
-
-$now = new DateTime();
-$in  = fn (string $mod) => (clone $now)->modify($mod)->format('Y-m-d H:i:s');
-$ago = fn (string $mod) => (clone $now)->modify($mod)->format('Y-m-d H:i:s');
-
-// item name, start, reserve|null, ends_at, [ [bidder, amount], ... ] (chronological)
-$auctionPlans = [
-    ['The Amazing Spider-Man #300',   400, 650, $in('+2 days'),   [['daniel_brooks', 430], ['sophie_turner', 470], ['michael_reed', 520]]],
-    ['Seiko SKX007 Diver',            120, null, $in('+6 hours'),  [['emily_hughes', 140], ['daniel_brooks', 165]]],
-    ['Charizard — Base Set 4/102',    250, 500, $in('+3 days'),    [['james_carter', 275], ['michael_reed', 330], ['sophie_turner', 400]]],
-    ['Austro-Hungarian 1 Ducat',      200, null, $in('+30 minutes'), [['sophie_turner', 210]]],
-    ['Iron Fist #14',                 60,  null, $in('+5 days'),    []],
-    // one already finished — shows in "Recently ended"
-    ['France — 1849 Ceres 20c',       120, 200, $ago('-2 days'),   [['emily_hughes', 150], ['james_carter', 240]]],
-];
-
-$insAuction = $pdo->prepare(
-    "INSERT INTO auctions
-        (collectible_id, seller_id, start_price, reserve_price, current_bid, current_bidder_id,
-         bid_count, anti_snipe_seconds, ends_at, status, winner_id, created_at, updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NOW())"
-);
-$insBid = $pdo->prepare(
-    "INSERT INTO bids (auction_id, bidder_id, amount, created_at) VALUES (?,?,?,?)"
-);
-
-$auctionCount = 0;
-foreach ($auctionPlans as [$itemName, $start, $reserve, $endsAt, $bidLadder]) {
-    if (!isset($itemIdByName[$itemName])) {
-        continue;
-    }
-    $item     = $itemIdByName[$itemName];
-    $sellerId = $userId[$item['owner']];
-    $ended    = strtotime($endsAt) <= time();
-
-    $top       = end($bidLadder) ?: null;
-    $curBid    = $top ? $top[1] : null;
-    $curBidder = $top ? $userId[$top[0]] : null;
-
-    $status   = 'live';
-    $winnerId = null;
-    if ($ended) {
-        $reserveMet = $reserve === null || ($curBid !== null && $curBid >= $reserve);
-        $status     = ($curBidder && $reserveMet) ? 'settled' : 'ended';
-        $winnerId   = $status === 'settled' ? $curBidder : null;
-    }
-
-    $createdAt = (clone $now)->modify('-' . random_int(1, 6) . ' days')->format('Y-m-d H:i:s');
-    $insAuction->execute([
-        $item['id'], $sellerId, $start, $reserve, $curBid, $curBidder,
-        count($bidLadder), 60, $endsAt, $status, $winnerId, $createdAt,
-    ]);
-    $auctionId = (int) $pdo->lastInsertId();
-
-    $step = max(1, count($bidLadder));
-    foreach ($bidLadder as $i => [$bidderName, $amount]) {
-        $bidTime = (clone $now)->modify('-' . (($step - $i) * 3) . ' hours')->format('Y-m-d H:i:s');
-        $insBid->execute([$auctionId, $userId[$bidderName], $amount, $bidTime]);
-    }
-
-    // a live-auction item isn't also a fixed-price / trade listing
-    if ($status === 'live') {
-        $pdo->prepare("UPDATE collectibles SET is_for_sale = 0, is_for_trade = 0, asking_price = NULL WHERE id = ?")
-            ->execute([$item['id']]);
-    }
-    // a sold auction transfers ownership + leaves a completed trade
-    if ($status === 'settled') {
-        $pdo->prepare("UPDATE collectibles SET user_id = ?, is_for_sale = 0, is_for_trade = 0, asking_price = NULL WHERE id = ?")
-            ->execute([$winnerId, $item['id']]);
-        $insTrade->execute([
-            $winnerId, $sellerId, $item['id'], 'sale', $curBid,
-            'Won at auction #' . $auctionId, 'completed', $endsAt, $endsAt,
-        ]);
-    }
-    $auctionCount++;
-}
-echo "Inserted {$auctionCount} auctions.\n";
 
 $pdo->commit();
 

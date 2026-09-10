@@ -61,14 +61,6 @@ class App
         $r->post('/marketplace/trades/{id}/respond', 'MarketplaceController@respond');
         $r->get('/api/marketplace', 'MarketplaceController@apiIndex');
 
-        // Auctions
-        $r->get('/auctions', 'AuctionController@index');
-        $r->get('/auctions/new', 'AuctionController@getNew');
-        $r->post('/auctions', 'AuctionController@store');
-        $r->get('/auctions/{id}', 'AuctionController@show');
-        $r->post('/auctions/{id}/bid', 'AuctionController@bid');
-        $r->get('/api/auctions/{id}', 'AuctionController@apiShow');
-
         // Notifications
         $r->get('/api/notifications', 'NotificationController@apiList');
         $r->post('/notifications/read', 'NotificationController@markAllRead');

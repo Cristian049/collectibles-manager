@@ -17,9 +17,6 @@
                 <a href="/marketplace" class="text-gray-300 hover:text-white transition text-sm">
                     <i class="fa-solid fa-store mr-1"></i>Marketplace
                 </a>
-                <a href="/auctions" class="text-gray-300 hover:text-white transition text-sm">
-                    <i class="fa-solid fa-gavel mr-1"></i>Auctions
-                </a>
             </div>
 
             <!-- Desktop search -->
@@ -131,9 +128,6 @@
             </a>
             <a href="/marketplace" class="block px-3 py-2 rounded-md text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
                 <i class="fa-solid fa-store mr-2 w-4"></i>Marketplace
-            </a>
-            <a href="/auctions" class="block px-3 py-2 rounded-md text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
-                <i class="fa-solid fa-gavel mr-2 w-4"></i>Auctions
             </a>
             <?php if ($session): ?>
             <hr class="border-gray-700">

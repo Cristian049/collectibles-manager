@@ -101,21 +101,7 @@ $conditionColor = $conditionColors[$item['condition']] ?? 'gray';
                     class="px-5 py-2.5 border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 rounded-lg text-sm font-semibold hover:bg-violet-50 dark:hover:bg-violet-500/10 transition">
                     <i class="fa-solid fa-wand-magic-sparkles mr-2"></i><span id="aiValBtnText">AI Estimate Value</span>
                 </button>
-                <?php if (empty($liveAuction)): ?>
-                <a href="/auctions/new?item=<?= $item['id'] ?>" class="px-5 py-2.5 border border-amber-400 text-amber-700 dark:text-amber-400 rounded-lg text-sm font-semibold hover:bg-amber-50 dark:hover:bg-amber-500/10 transition">
-                    <i class="fa-solid fa-gavel mr-2"></i>Auction this item
-                </a>
                 <?php else: ?>
-                <a href="/auctions/<?= $liveAuction['id'] ?>" class="px-5 py-2.5 bg-amber-400 text-gray-900 rounded-lg text-sm font-semibold hover:bg-amber-300 transition">
-                    <i class="fa-solid fa-gavel mr-2"></i>View live auction
-                </a>
-                <?php endif; ?>
-                <?php else: ?>
-                    <?php if (!empty($liveAuction)): ?>
-                    <a href="/auctions/<?= $liveAuction['id'] ?>" class="px-5 py-2.5 bg-amber-400 text-gray-900 rounded-lg text-sm font-semibold hover:bg-amber-300 transition">
-                        <i class="fa-solid fa-gavel mr-2"></i>Bid in auction
-                    </a>
-                    <?php endif; ?>
                     <?php if ($item['is_for_sale'] || $item['is_for_trade']): ?>
                     <a href="/marketplace/<?= $item['id'] ?>/offer" class="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition">
                         <i class="fa-solid fa-handshake mr-2"></i>Make Offer
